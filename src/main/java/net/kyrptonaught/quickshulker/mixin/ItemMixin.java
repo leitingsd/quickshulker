@@ -22,7 +22,7 @@ public abstract class ItemMixin {
     @Inject(method = "onClicked", at = @At("HEAD"), cancellable = true)
     public void QS$onClicked(ItemStack hostStack, ItemStack insertStack, Slot slot, ClickType clickType, PlayerEntity player, StackReference cursorStackReference, CallbackInfoReturnable<Boolean> cir) {
         if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingInsert)) {
-            if (!player.world.isClient) {
+            if (!player.getWorld().isClient) {
                 BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, cir);
             } else if (slot.inventory instanceof PlayerInventory && ClientUtil.isCreativeScreen(player)) {//stupid creative menu shiz
                 QuickBundlePacket.sendPacket(ClientUtil.getPlayerInvSlot(player.currentScreenHandler, slot), insertStack);
@@ -34,21 +34,27 @@ public abstract class ItemMixin {
     @Inject(method = "onStackClicked", at = @At("HEAD"), cancellable = true)
     public void QS$onStackClicked(ItemStack hostStack, Slot slot, ClickType clickType, PlayerEntity player, CallbackInfoReturnable<Boolean> cir) {
         ItemStack insertStack = slot.getStack();
-        if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingPickup)) {//bundle stack into held item
-            if (!player.world.isClient) {
-                BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, cir);
-            } else if (slot.inventory instanceof PlayerInventory && ClientUtil.isCreativeScreen(player)) { //stupid creative menu shiz
+
+        if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingPickup)) {
+            if (!player.getWorld().isClient) {
+                BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, slot.inventory, cir);
+            } else if (slot.inventory instanceof PlayerInventory && ClientUtil.isCreativeScreen(player)) {
                 QuickBundlePacket.BundleIntoHeld.sendPacket(insertStack, hostStack);
-                BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, cir);
+                BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, slot.inventory, cir);
                 QuickBundlePacket.sendCreativeSlotUpdate(insertStack, slot);
             }
-        } else if (BundleHelper.shouldAttemptUnBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingExtract)) {//unbundle held stack into slot
-            if (!player.world.isClient) {
+        }
+        else if (BundleHelper.shouldAttemptUnBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingExtract)) {
+            if (!BundleHelper.isSlotLegalForUnbundle(hostStack, slot)) {
+                return;
+            }
+            if (!player.getWorld().isClient) {
                 BundleHelper.unbundleStackIntoSlot(player, hostStack, slot, cir);
-            } else if (slot.inventory instanceof PlayerInventory && ClientUtil.isCreativeScreen(player)) { //stupid creative menu shiz
+            } else if (slot.inventory instanceof PlayerInventory && ClientUtil.isCreativeScreen(player)) {
                 QuickBundlePacket.Unbundle.sendPacket(ClientUtil.getPlayerInvSlot(player.currentScreenHandler, slot), hostStack);
                 BundleHelper.unbundleStackIntoSlot(player, hostStack, slot, cir);
             }
         }
     }
+
 }

@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.1-SNAPSHOT'
+	id 'fabric-loom' version '1.5-SNAPSHOT'
 	id 'maven-publish'
 }
 
@@ -16,6 +16,7 @@ loom {
 }
 
 repositories {
+    mavenLocal {}
 	maven { url 'https://maven.fabricmc.net' }
 	maven { url 'https://maven.kyrptonaught.dev' }
 	maven { url "https://maven.terraformersmc.com/releases" }
@@ -27,16 +28,15 @@ dependencies {
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-	modImplementation include("net.kyrptonaught:kyrptconfig:1.5.2-1.19.4") { exclude group: "net.fabricmc.fabric-api" }
-
+    modImplementation 'net.leitingsd:kyrptconfig:1.6.0-1.20.4'
+    include 'net.leitingsd:kyrptconfig:1.6.0-1.20.4'
+	
 	//update modmenu when kyrptconfig is pulling old version
-	modImplementation ("com.terraformersmc:modmenu:6.1.0-rc.1"){
-		transitive(false)
-	}
+	modImplementation ("com.terraformersmc:modmenu:9.0.0") { exclude group: "net.fabricmc.fabric-api" }
 
 	//shulkerutils
-	modImplementation 'net.kyrptonaught:shulkerutils:1.0.4-1.19'
-	include 'net.kyrptonaught:shulkerutils:1.0.4-1.19'
+	modImplementation 'net.leitingsd:shulkerutils:1.0.9-1.20.2'
+	include 'net.leitingsd:shulkerutils:1.0.9-1.20.2'
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -51,23 +51,28 @@ jar {
 	from("LICENSE") {
 		rename { "${it}_${project.archivesBaseName}" }
 	}
+    doLast {
+        println "JAR file generated at: ${archivePath}"
+    }
 }
 
 // configure the maven publication
-publishing {
-	publications {
-		mavenJava(MavenPublication) {
-			artifactId archivesBaseName
-			from components.java
-		}
-	}
-	repositories {
-		maven {
-			url ='s3://maven.kyrptonaught.dev'
-			credentials(AwsCredentials) {
-				accessKey = System.getenv('maven-key-id')
-				secretKey = System.getenv('maven-key')
-			}
-		}
-	}
-}
+//publishing {
+//	publications {
+//		mavenJava(MavenPublication) {
+//			artifactId archivesBaseName
+//			from components.java
+//		}
+//	}
+//	repositories {
+//		maven {
+//			url ='C:/Users/leitingsd/.m2/repository/net/leitingsd'
+//			credentials(AwsCredentials) {
+//				accessKey = System.getenv('maven-key-id')
+//				secretKey = System.getenv('maven-key')
+//			}
+//
+//		}
+//	}
+//}
+
