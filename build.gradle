@@ -55,24 +55,3 @@ jar {
         println "JAR file generated at: ${archivePath}"
     }
 }
-
-// configure the maven publication
-//publishing {
-//	publications {
-//		mavenJava(MavenPublication) {
-//			artifactId archivesBaseName
-//			from components.java
-//		}
-//	}
-//	repositories {
-//		maven {
-//			url ='C:/Users/leitingsd/.m2/repository/net/leitingsd'
-//			credentials(AwsCredentials) {
-//				accessKey = System.getenv('maven-key-id')
-//				secretKey = System.getenv('maven-key')
-//			}
-//
-//		}
-//	}
-//}
-
