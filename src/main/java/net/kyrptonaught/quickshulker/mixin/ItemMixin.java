@@ -9,6 +9,8 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.screen.ShulkerBoxScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.ClickType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,7 +36,6 @@ public abstract class ItemMixin {
     @Inject(method = "onStackClicked", at = @At("HEAD"), cancellable = true)
     public void QS$onStackClicked(ItemStack hostStack, Slot slot, ClickType clickType, PlayerEntity player, CallbackInfoReturnable<Boolean> cir) {
         ItemStack insertStack = slot.getStack();
-
         if (BundleHelper.shouldAttemptBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingPickup)) {
             if (!player.getWorld().isClient) {
                 BundleHelper.bundleItemIntoStack(player, hostStack, insertStack, slot.inventory, cir);
@@ -46,6 +47,10 @@ public abstract class ItemMixin {
         }
         else if (BundleHelper.shouldAttemptUnBundle(player, clickType, hostStack, insertStack, QuickShulkerMod.getConfig().supportsBundlingExtract)) {
             if (!BundleHelper.isSlotLegalForUnbundle(hostStack, slot)) {
+                return;
+            }
+            if (!BundleHelper.isSlotLegalForUnbundle(hostStack, slot) ||
+                    !BundleHelper.isQuickUnbundleAllowed(player, hostStack, slot)) {
                 return;
             }
             if (!player.getWorld().isClient) {

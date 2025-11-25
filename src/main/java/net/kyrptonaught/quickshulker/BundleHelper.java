@@ -7,19 +7,14 @@ import net.kyrptonaught.quickshulker.api.QuickOpenableRegistry;
 import net.kyrptonaught.quickshulker.api.QuickShulkerData;
 import net.kyrptonaught.quickshulker.api.Util;
 import net.kyrptonaught.shulkerutils.ShulkerUtils;
+import net.minecraft.block.EnderChestBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.BlockItem;
+import net.minecraft.screen.ShulkerBoxScreenHandler;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.CraftingScreenHandler;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.screen.MerchantScreenHandler;
-import net.minecraft.screen.CrafterScreenHandler;
-import net.minecraft.screen.AnvilScreenHandler;
-import net.minecraft.screen.StonecutterScreenHandler;
-import net.minecraft.screen.GrindstoneScreenHandler;
-import net.minecraft.screen.SmithingScreenHandler;
-import net.minecraft.screen.CartographyTableScreenHandler;
-import net.minecraft.screen.LoomScreenHandler;
+import net.minecraft.item.Items;
+import net.minecraft.screen.*;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.util.ClickType;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -38,7 +33,6 @@ public class BundleHelper {
     }
 
     public static void bundleItemIntoStack(PlayerEntity player, ItemStack hostStack, ItemStack insertStack, CallbackInfoReturnable<Boolean> cir) {
-        // 默认来源为玩家背包
         bundleItemIntoStack(player, hostStack, insertStack, player.getInventory(), cir);
     }
 
@@ -130,6 +124,12 @@ public class BundleHelper {
                 || inv instanceof CartographyTableScreenHandler
                 || inv instanceof LoomScreenHandler
         ) {
+            return false;
+        }
+        return true;
+    }
+    public static boolean isQuickUnbundleAllowed(PlayerEntity player, ItemStack hostStack, Slot targetSlot) {
+        if (player.currentScreenHandler instanceof ShulkerBoxScreenHandler && hostStack.getItem() == Items.ENDER_CHEST) {
             return false;
         }
         return true;
